@@ -1,14 +1,13 @@
 package br.csi.appspring.app_spring_mvc.service;
 
 import br.csi.appspring.app_spring_mvc.dto.ProdutoResponseDTO;
+import br.csi.appspring.app_spring_mvc.exception.RecursoNaoEncontradoException;
 import br.csi.appspring.app_spring_mvc.model.Produto;
 import br.csi.appspring.app_spring_mvc.model.Usuario;
 import br.csi.appspring.app_spring_mvc.repository.ProdutoRepository;
 import br.csi.appspring.app_spring_mvc.repository.UsuarioRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -37,8 +36,8 @@ public class FavoritoService {
     public void adicionar(int usuarioId, int produtoId) {
         Usuario usuario = buscarUsuario(usuarioId);
         Produto produto = produtoRepository.findById(produtoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Produto não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Produto não encontrado."));
 
         boolean jaFavoritado = usuario.getProdutosFavoritos().stream()
                 .anyMatch(item -> item.getId() == produtoId);
@@ -56,7 +55,7 @@ public class FavoritoService {
 
     private Usuario buscarUsuario(int usuarioId) {
         return usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Usuário não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Usuário não encontrado."));
     }
 }

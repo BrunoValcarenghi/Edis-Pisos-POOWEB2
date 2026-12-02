@@ -54,7 +54,7 @@ Para parar os containers, use `Ctrl+C` e depois `docker compose down`. Para apag
 - `dto`: objetos de entrada e saída da API; as entidades não são devolvidas diretamente nos endpoints.
 - `infra`: tratamento global de erros, OpenAPI e configuração de segurança/JWT.
 
-Os services recebem os repositories por construtor. A validação dos DTOs usa Jakarta Validation, como `@NotBlank`, `@Email` e `@Size`; o controller ativa essas regras com `@Valid`.
+Os services recebem os repositories por construtor e lançam exceções de negócio sem depender de HTTP; o `TratadorDeErros` converte essas exceções nos status e respostas da API. A validação dos DTOs usa Jakarta Validation, como `@NotBlank`, `@Email` e `@Size`; o controller ativa essas regras com `@Valid`.
 
 ## CRUD e códigos HTTP
 
@@ -72,7 +72,7 @@ Respostas usadas neste projeto:
 
 ## Validação e anotações nas entidades
 
-As entidades usam `@Entity`, `@Table`, `@Id` e `@GeneratedValue` para persistência JPA. Neste projeto, getters, setters e construtores estão escritos explicitamente; Lombok não é uma dependência do `pom.xml`.
+As entidades usam `@Entity`, `@Table`, `@Id` e `@GeneratedValue` para persistência JPA. Lombok gera getters, setters e construtores sem `@Data`, evitando métodos `toString`, `equals` e `hashCode` que poderiam percorrer relações bidirecionais/lazy.
 
 `@NotBlank` valida texto não vazio; `@NotNull` valida que um valor não seja nulo; `@Min`, `@Max` e `@DecimalMin` validam limites numéricos; `@Size` valida o tamanho de texto ou coleção. `@NonNull` do Lombok não substitui `jakarta.validation.constraints.NotNull` para validar requisições.
 
@@ -81,6 +81,7 @@ As entidades usam `@Entity`, `@Table`, `@Id` e `@GeneratedValue` para persistên
 - A home, o catálogo, a listagem de avaliações, o cadastro/login e o Swagger são públicos.
 - Favoritos e operações de escrita em avaliações exigem JWT. O ID do autor vem do token e nunca do corpo da requisição.
 - Senhas novas são armazenadas com BCrypt. Tokens duram 120 minutos por padrão.
+- Cada usuário possui uma `Permissao` enum persistida como texto. Cadastros novos e usuários antigos recebem `ROLE_USER`; as rotas de escrita de avaliações e de favoritos exigem essa autoridade.
 - Defina `JWT_SECRET` com uma chave Base64 de pelo menos 256 bits fora do ambiente local de desenvolvimento.
 - As respostas de validação usam `400`, recursos ausentes `404`, conflitos `409`, falta de autenticação `401` e falta de autorização `403`.
 
@@ -90,9 +91,11 @@ As entidades usam `@Entity`, `@Table`, `@Id` e `@GeneratedValue` para persistên
 
 `Usuario.produtosFavoritos` é o lado que define a tabela com `@JoinTable`; `Produto.usuariosQueFavoritaram` é o lado inverso, indicado por `mappedBy`. As coleções são `LAZY` e o service carrega os dados necessários dentro da transação.
 
+As avaliações usam também uma relação `OneToMany`/`ManyToOne`: um usuário pode publicar várias avaliações, e cada avaliação tem um único autor. `Avaliacao.autor` é o lado dono da chave estrangeira; `Usuario.avaliacoes` é o lado inverso (`mappedBy = "autor"`).
+
 ## Migrations
 
-As migrations Flyway são versionadas em `src/main/resources/db/migration`, com o padrão `V<versão>__<descricao>.sql` (V maiúsculo e dois underlines), por exemplo `V3__ajustar_tabela_produto.sql`. V1 cria as tabelas e relacionamentos; V2 insere os produtos iniciais. O Flyway guarda nome, versão e checksum das migrations executadas. Não altere uma migration já aplicada em uma base compartilhada; crie uma nova versão para cada mudança futura.
+As migrations Flyway são versionadas em `src/main/resources/db/migration`, com o padrão `V<versão>__<descricao>.sql` (V maiúsculo e dois underlines). V1 cria as tabelas e relacionamentos; V2 insere os produtos iniciais; V3 adiciona a permissão padrão aos usuários; V4 garante unicidade do modelo do produto. O Flyway guarda nome, versão e checksum das migrations executadas. Não altere uma migration já aplicada em uma base compartilhada; crie uma nova versão para cada mudança futura.
 
 Mantenha `spring.jpa.hibernate.ddl-auto=validate`: a estrutura do banco é controlada pelo Flyway, enquanto o Hibernate verifica se ela corresponde às entidades.
 

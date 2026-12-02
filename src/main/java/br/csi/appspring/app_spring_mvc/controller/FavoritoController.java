@@ -37,7 +37,8 @@ public class FavoritoController {
             security = @SecurityRequirement(name = "bearerAuth"))
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de favoritos"),
-            @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido")
+            @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem a permissão necessária")
     })
     public ResponseEntity<List<ProdutoResponseDTO>> listar(
             @AuthenticationPrincipal UsuarioPrincipal usuario) {
@@ -50,6 +51,7 @@ public class FavoritoController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Favorito adicionado"),
             @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem a permissão necessária"),
             @ApiResponse(responseCode = "404", description = "Produto não encontrado")
     })
     public ResponseEntity<Void> adicionar(
@@ -65,7 +67,8 @@ public class FavoritoController {
             security = @SecurityRequirement(name = "bearerAuth"))
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Favorito removido"),
-            @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido")
+            @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem a permissão necessária")
     })
     public ResponseEntity<Void> remover(
             @Parameter(description = "Identificador do produto a remover dos favoritos", example = "1")

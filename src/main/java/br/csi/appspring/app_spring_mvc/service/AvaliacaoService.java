@@ -2,13 +2,12 @@ package br.csi.appspring.app_spring_mvc.service;
 
 import br.csi.appspring.app_spring_mvc.dto.AvaliacaoRequestDTO;
 import br.csi.appspring.app_spring_mvc.dto.AvaliacaoResponseDTO;
+import br.csi.appspring.app_spring_mvc.exception.RecursoNaoEncontradoException;
 import br.csi.appspring.app_spring_mvc.model.Avaliacao;
 import br.csi.appspring.app_spring_mvc.repository.AvaliacaoRepository;
 import br.csi.appspring.app_spring_mvc.repository.UsuarioRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -56,8 +55,8 @@ public class AvaliacaoService {
 
     private Avaliacao buscarPropria(int avaliacaoId, int usuarioId) {
         return avaliacaoRepository.findByIdAndAutor_Id(avaliacaoId, usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Avaliação não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Avaliação não encontrada."));
     }
 
     private AvaliacaoResponseDTO converterParaDTO(Avaliacao avaliacao) {

@@ -53,7 +53,8 @@ public class AvaliacaoController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Avaliação criada"),
             @ApiResponse(responseCode = "400", description = "Texto inválido"),
-            @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido")
+            @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem a permissão necessária")
     })
     public AvaliacaoResponseDTO criar(
             @Valid @RequestBody AvaliacaoRequestDTO request,
@@ -67,6 +68,7 @@ public class AvaliacaoController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Avaliação atualizada"),
             @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem a permissão necessária"),
             @ApiResponse(responseCode = "404", description = "Avaliação não encontrada ou pertence a outra pessoa")
     })
     public ResponseEntity<AvaliacaoResponseDTO> editar(
@@ -84,6 +86,7 @@ public class AvaliacaoController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Avaliação excluída"),
             @ApiResponse(responseCode = "401", description = "JWT ausente ou inválido"),
+            @ApiResponse(responseCode = "403", description = "Usuário sem a permissão necessária"),
             @ApiResponse(responseCode = "404", description = "Avaliação não encontrada ou pertence a outra pessoa")
     })
     public void excluir(

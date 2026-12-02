@@ -3,18 +3,18 @@ package br.csi.appspring.app_spring_mvc.service;
 import br.csi.appspring.app_spring_mvc.dto.TokenResponseDTO;
 import br.csi.appspring.app_spring_mvc.dto.UsuarioCadastroRequestDTO;
 import br.csi.appspring.app_spring_mvc.dto.UsuarioLoginRequestDTO;
+import br.csi.appspring.app_spring_mvc.exception.ConflitoException;
+import br.csi.appspring.app_spring_mvc.exception.CredenciaisInvalidasException;
 import br.csi.appspring.app_spring_mvc.infra.security.TokenServiceJWT;
 import br.csi.appspring.app_spring_mvc.infra.security.UsuarioPrincipal;
 import br.csi.appspring.app_spring_mvc.model.Usuario;
 import br.csi.appspring.app_spring_mvc.repository.UsuarioRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UsuarioService {
@@ -39,8 +39,7 @@ public class UsuarioService {
         String email = request.email().trim().toLowerCase();
 
         if (usuarioRepository.existsByEmailIgnoreCase(email)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Este email já está cadastrado.");
+            throw new ConflitoException("Este email já está cadastrado.");
         }
 
         Usuario usuario = new Usuario(
@@ -62,8 +61,7 @@ public class UsuarioService {
 
             return criarResposta(usuario.getUsername(), usuario.getNome(), usuario.getId());
         } catch (AuthenticationException erro) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Email ou senha inválidos.");
+            throw new CredenciaisInvalidasException("Email ou senha inválidos.");
         }
     }
 

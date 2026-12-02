@@ -12,6 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import br.csi.appspring.app_spring_mvc.model.Permissao;
 
 @Configuration
 public class SecurityConfig {
@@ -58,6 +59,14 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**")
                         .permitAll()
+                        .requestMatchers("/api/favoritos/**")
+                        .hasAuthority(Permissao.ROLE_USER.name())
+                        .requestMatchers(HttpMethod.POST, "/api/avaliacoes/**")
+                        .hasAuthority(Permissao.ROLE_USER.name())
+                        .requestMatchers(HttpMethod.PUT, "/api/avaliacoes/**")
+                        .hasAuthority(Permissao.ROLE_USER.name())
+                        .requestMatchers(HttpMethod.DELETE, "/api/avaliacoes/**")
+                        .hasAuthority(Permissao.ROLE_USER.name())
                         .anyRequest()
                         .authenticated())
                 .exceptionHandling(ex -> ex
